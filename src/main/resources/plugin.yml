@@ -1,0 +1,25 @@
+name: LuckSMP
+version: 1.0.1
+main: com.lucksmp.LuckSMP
+api-version: '1.21'
+description: Luck-based PvP plugin with luck books and abilities
+
+commands:
+  luck:
+    description: Show your current luck points and slots
+    usage: /luck
+  badluck:
+    description: Sacrifice a luck book to change your luck
+    usage: /badluck
+  luckbooks:
+    description: Open your luck books GUI
+    usage: /luckbooks
+  giveluckbook:
+    description: Give a luck book to a player
+    usage: /giveluckbook <player> <bookname>
+    permission: lucksmp.admin
+
+permissions:
+  lucksmp.admin:
+    description: Allows use of admin commands
+    default: op

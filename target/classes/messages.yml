@@ -1,0 +1,46 @@
+# LuckSMP Messages
+# Use & for color codes, {variable} for placeholders
+
+prefix: "&6✦ &lLuckSMP &r&6✦ "
+
+# Luck command
+luck-display: "&e⭐ &7Your Luck Points: &6&l{points} &8| &7Available Slots: &a&l{slots}"
+luck-no-books: "&7📚 You have no active luck books."
+luck-active-header: "&6&l━━━━━━ Active Luck Books ━━━━━━"
+luck-active-book: "&7  &e#{slot} &8➜ &d{book} &8- &f{desc}"
+
+# BadLuck GUI
+badluck-gui-title: "&8⚠ Sacrifice a Luck Book"
+badluck-no-books: "&c❌ You have no luck books to sacrifice!"
+badluck-gained-point: "&a✓ You gained 1 Luck Point! &8(&7Now: &e{points}&8)"
+badluck-removed-badluck: "&a✓ You removed 1 bad luck point! &8(&7Now: &e{points}&8)"
+badluck-no-badluck: "&e⚠ You have no bad luck to remove. &a+1 Luck Point! &8(&7Now: &e{points}&8)"
+
+# Luck Books GUI
+luckbooks-gui-title: "&8📚 Your Luck Books"
+slot-locked: "&c🔒 Slot Locked"
+slot-empty: "&a⬜ Empty Slot"
+slot-locked-lore: "&7⚠ You need more luck points to unlock this slot."
+slot-empty-lore: "&7✦ Right-click a Luck Book to fill this slot."
+
+# Luck Book Drop
+no-available-slots: "&c❌ No available luck slots!"
+luck-book-received: "&a✓ &7You received: &d{book}"
+
+# Death
+death-luck-lost: "&c☠ You lost 1 Luck Point! &8(&7Now: &e{points}&8)"
+
+# Admin
+give-success: "&a✓ Gave &d{book} &ato &e{player}"
+give-fail-player: "&c❌ Player not found!"
+give-fail-book: "&c❌ Invalid book name! Valid: {books}"
+give-fail-slots: "&c❌ {player} has no available slots!"
+
+# Book activation messages
+book-activated: "&a⚡ &7Activated: &d{book}"
+book-expired: "&7✦ &d{book} &7effect expired."
+
+# Overtime
+overtime-revive: "&a&lYou have been revived by Overtime!"
+overtime-armor-break: "&cSide effect: 30% armor durability lost!"
+overtime-freeze: "&cSide effect: Frozen for 3 seconds!"

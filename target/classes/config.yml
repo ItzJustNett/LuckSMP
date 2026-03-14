@@ -1,0 +1,83 @@
+# LuckSMP Configuration
+
+# Luck point settings
+luck:
+  starting-points: 0
+  death-penalty: 1
+
+# Slot thresholds (luck points -> available slots)
+# 1+ = 3 slots, 0 = 2, -1 = 2, -2 = 1, -3 = 0
+slots:
+  three-slot-threshold: 1
+  two-slot-threshold: -1
+  one-slot-threshold: -2
+  zero-slot-threshold: -3
+
+# BadLuck command: 50/50 chance to gain luck or remove bad luck
+badluck:
+  gain-chance: 0.50
+
+# All proc chances (0.0 - 1.0)
+chances:
+  reinforced-armor:
+    ability: 0.50
+    passive: 0.65
+  frostbite:
+    ability: 0.25
+    stage-increment: 0.30
+  wind-manipulation:
+    ability: 0.35
+    passive: 0.20
+  dark-sense:
+    ability: 0.30
+    passive1: 0.30
+    passive2: 0.35
+  adrenaline-rush:
+    ability: 0.20
+    extra-hit: 0.30
+  lockdown:
+    ability: 0.02
+  overtime:
+    ability: 0.40
+    armor-break: 0.40
+    freeze: 0.40
+  iron-lung:
+    ability: 0.30
+    reflect: 0.30
+    passive: 0.30
+  fortune-blessing:
+    ability: 0.20
+    passive1: 0.30
+    passive2: 0.30
+    passive3: 0.25
+  raw-strength:
+    ability: 0.40
+    passive: 0.15
+  thundercharge:
+    ability: 0.20
+    extra-hit: 0.25
+    passive1: 0.50
+    passive2: 0.25
+  healthy-diet:
+    ability: 0.20
+    passive: 0.30
+
+# Duration settings (in ticks, 20 ticks = 1 second)
+durations:
+  reinforced-armor:
+    ability: 2400
+  frostbite:
+    ability: 900
+  adrenaline-rush:
+    ability: 900
+  lockdown:
+    ability: 200
+  iron-lung:
+    ability: 320
+  fortune-blessing:
+    ability: 900
+  raw-strength:
+    ability: 300
+  thundercharge:
+    ability: 700
+    passive2: 140
