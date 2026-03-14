@@ -15,6 +15,7 @@ badluck-no-books: "&c❌ You have no luck books to sacrifice!"
 badluck-gained-point: "&a✓ You gained 1 Luck Point! &8(&7Now: &e{points}&8)"
 badluck-removed-badluck: "&a✓ You removed 1 bad luck point! &8(&7Now: &e{points}&8)"
 badluck-no-badluck: "&e⚠ You have no bad luck to remove. &a+1 Luck Point! &8(&7Now: &e{points}&8)"
+badluck-max-luck: "&c❌ You're already at maximum luck! &8(&e{points}/{max}&8)"
 
 # Luck Books GUI
 luckbooks-gui-title: "&8📚 Your Luck Books"

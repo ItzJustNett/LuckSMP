@@ -92,21 +92,90 @@ public class LuckBooksGUI implements Listener {
         if (!event.getView().title().equals(title)) return;
         event.setCancelled(true);
 
-        // Check if they clicked a book slot
+        int slot = event.getSlot();
         ItemStack clicked = event.getCurrentItem();
-        if (clicked == null || clicked.getType() != Material.ENCHANTED_BOOK) return;
+        ItemStack cursor = event.getCursor();
 
-        LuckBookType type = LuckBookItem.getBookType(clicked);
-        if (type == null) return;
+        // Handle taking a book OUT of a slot
+        if (clicked != null && clicked.getType() == Material.ENCHANTED_BOOK) {
+            LuckBookType type = LuckBookItem.getBookType(clicked);
+            if (type == null) return;
 
-        // Give them a display copy they can hold
-        ItemStack copy = LuckBookItem.createDisplayCopy(type);
-        Map<Integer, ItemStack> leftover = player.getInventory().addItem(copy);
-        if (!leftover.isEmpty()) {
-            player.getWorld().dropItemNaturally(player.getLocation(), leftover.values().iterator().next());
+            // Find which data slot this GUI slot corresponds to
+            int dataSlot = getDataSlotFromGUISlot(slot);
+            if (dataSlot == -1) return;
+
+            // Remove from player data
+            PlayerData data = plugin.getPlayerDataManager().getData(player.getUniqueId());
+            LuckBookType removed = data.removeBookFromSlot(dataSlot);
+            if (removed == null) return;
+
+            plugin.getPlayerDataManager().savePlayer(player.getUniqueId());
+
+            // Give them a display copy they can hold
+            ItemStack copy = LuckBookItem.createDisplayCopy(type);
+            Map<Integer, ItemStack> leftover = player.getInventory().addItem(copy);
+            if (!leftover.isEmpty()) {
+                player.getWorld().dropItemNaturally(player.getLocation(), leftover.values().iterator().next());
+            }
+
+            player.sendMessage(plugin.getMessage("book-activated")
+                    .replace("{book}", type.getDisplayName()));
+
+            // Refresh the GUI
+            open(player);
+            return;
         }
 
-        player.sendMessage(plugin.getMessage("book-activated")
-                .replace("{book}", type.getDisplayName()));
+        // Handle putting a book INTO an empty slot
+        if (cursor != null && cursor.getType() == Material.ENCHANTED_BOOK) {
+            // Only allow display copies to be placed
+            if (!LuckBookItem.isDisplayCopy(cursor)) return;
+
+            LuckBookType type = LuckBookItem.getBookType(cursor);
+            if (type == null) return;
+
+            // Check if clicking an empty slot
+            if (clicked == null || clicked.getType() != Material.LIME_STAINED_GLASS_PANE) return;
+
+            int dataSlot = getDataSlotFromGUISlot(slot);
+            if (dataSlot == -1) return;
+
+            PlayerData data = plugin.getPlayerDataManager().getData(player.getUniqueId());
+
+            // Check if slot is available and empty
+            if (dataSlot >= data.getAvailableSlots()) return;
+            if (data.getActiveBooks().containsKey(dataSlot)) return;
+
+            // Prevent duplicate books
+            if (data.hasBook(type)) {
+                player.sendActionBar(Component.text("You already have this book equipped!")
+                        .color(NamedTextColor.RED));
+                return;
+            }
+
+            // Add to player data
+            data.getActiveBooks().put(dataSlot, type);
+            plugin.getPlayerDataManager().savePlayer(player.getUniqueId());
+
+            // Remove from cursor
+            if (cursor.getAmount() > 1) {
+                cursor.setAmount(cursor.getAmount() - 1);
+            } else {
+                player.setItemOnCursor(null);
+            }
+
+            // Refresh the GUI
+            open(player);
+        }
+    }
+
+    private int getDataSlotFromGUISlot(int guiSlot) {
+        for (int i = 0; i < BOOK_GUI_SLOTS.length; i++) {
+            if (BOOK_GUI_SLOTS[i] == guiSlot) {
+                return i;
+            }
+        }
+        return -1;
     }
 }

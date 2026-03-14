@@ -81,6 +81,33 @@ public class PlayerDataManager {
     }
 
     public void savePlayer(UUID uuid) {
-        saveAll();
+        PlayerData data = playerDataMap.get(uuid);
+        if (data == null) return;
+
+        // Load existing config if not already loaded
+        if (dataConfig == null || !dataFile.exists()) {
+            if (dataFile.exists()) {
+                dataConfig = YamlConfiguration.loadConfiguration(dataFile);
+            } else {
+                dataConfig = new YamlConfiguration();
+            }
+        }
+
+        String path = "players." + uuid.toString();
+        dataConfig.set(path + ".luck-points", data.getLuckPoints());
+
+        // Clear old books data first
+        dataConfig.set(path + ".books", null);
+
+        // Save active books
+        for (Map.Entry<Integer, LuckBookType> bookEntry : data.getActiveBooks().entrySet()) {
+            dataConfig.set(path + ".books." + bookEntry.getKey(), bookEntry.getValue().name());
+        }
+
+        try {
+            dataConfig.save(dataFile);
+        } catch (IOException e) {
+            plugin.getLogger().severe("Failed to save player data for " + uuid + ": " + e.getMessage());
+        }
     }
 }

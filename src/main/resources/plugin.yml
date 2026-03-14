@@ -1,5 +1,5 @@
 name: LuckSMP
-version: 1.0.1
+version: 1.2.0
 main: com.lucksmp.LuckSMP
 api-version: '1.21'
 description: Luck-based PvP plugin with luck books and abilities

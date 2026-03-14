@@ -4,6 +4,7 @@
 luck:
   starting-points: 0
   death-penalty: 1
+  max-points: 3
 
 # Slot thresholds (luck points -> available slots)
 # 1+ = 3 slots, 0 = 2, -1 = 2, -2 = 1, -3 = 0

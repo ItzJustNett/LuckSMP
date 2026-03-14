@@ -9,6 +9,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -16,6 +17,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.util.List;
 import java.util.Map;
@@ -24,11 +26,13 @@ import java.util.concurrent.ThreadLocalRandom;
 public class BadLuckGUI implements Listener {
     private final LuckSMP plugin;
     private final Component title;
+    private final NamespacedKey slotKey;
 
     public BadLuckGUI(LuckSMP plugin) {
         this.plugin = plugin;
         this.title = LegacyComponentSerializer.legacyAmpersand()
                 .deserialize(plugin.getRawMessage("badluck-gui-title"));
+        this.slotKey = new NamespacedKey(plugin, "badluck_slot");
     }
 
     public void open(Player player) {
@@ -56,8 +60,10 @@ public class BadLuckGUI implements Listener {
                             .color(NamedTextColor.RED)
                             .decoration(TextDecoration.ITALIC, false)
             ));
-            // Store slot index in custom model data for identification
-            meta.setCustomModelData(entry.getKey());
+            // Keep the book's custom model data for textures
+            meta.setCustomModelData(type.getCustomModelData());
+            // Store slot index in PDC instead
+            meta.getPersistentDataContainer().set(slotKey, PersistentDataType.INTEGER, entry.getKey());
             book.setItemMeta(meta);
             gui.setItem(slot++, book);
         }
@@ -73,31 +79,47 @@ public class BadLuckGUI implements Listener {
 
         ItemStack clicked = event.getCurrentItem();
         if (clicked == null || clicked.getType() != Material.ENCHANTED_BOOK) return;
-        if (!clicked.hasItemMeta() || !clicked.getItemMeta().hasCustomModelData()) return;
+        if (!clicked.hasItemMeta()) return;
 
-        int bookSlot = clicked.getItemMeta().getCustomModelData();
+        Integer bookSlot = clicked.getItemMeta().getPersistentDataContainer()
+                .get(slotKey, PersistentDataType.INTEGER);
+        if (bookSlot == null) return;
+
         PlayerData data = plugin.getPlayerDataManager().getData(player.getUniqueId());
+        int maxLuck = plugin.getConfig().getInt("luck.max-points", 3);
+
+        // Check if already at max luck (can only sacrifice if below max)
+        if (data.getLuckPoints() >= maxLuck) {
+            player.sendMessage(plugin.getMessage("badluck-max-luck")
+                    .replace("{points}", String.valueOf(data.getLuckPoints()))
+                    .replace("{max}", String.valueOf(maxLuck)));
+            player.closeInventory();
+            return;
+        }
 
         LuckBookType removed = data.removeBookFromSlot(bookSlot);
         if (removed == null) return;
 
         double gainChance = plugin.getConfig().getDouble("badluck.gain-chance", 0.50);
-        boolean gain = ThreadLocalRandom.current().nextDouble() < gainChance;
+        boolean shouldGain = ThreadLocalRandom.current().nextDouble() < gainChance;
 
         if (data.getLuckPoints() < 0) {
-            // Has bad luck - either remove bad luck or gain a point
-            if (gain) {
-                data.addLuckPoints(1);
+            // Has bad luck - random chance to gain point vs just removing bad luck
+            if (shouldGain) {
+                int newPoints = Math.min(data.getLuckPoints() + 2, maxLuck); // +2: remove 1 bad luck AND gain 1 point, capped at max
+                data.setLuckPoints(newPoints);
                 player.sendMessage(plugin.getMessage("badluck-gained-point")
                         .replace("{points}", String.valueOf(data.getLuckPoints())));
             } else {
-                data.addLuckPoints(1);
+                int newPoints = Math.min(data.getLuckPoints() + 1, maxLuck); // +1: just remove 1 bad luck, capped at max
+                data.setLuckPoints(newPoints);
                 player.sendMessage(plugin.getMessage("badluck-removed-badluck")
                         .replace("{points}", String.valueOf(data.getLuckPoints())));
             }
         } else {
-            // No bad luck - gain a point
-            data.addLuckPoints(1);
+            // No bad luck - always gain a point (up to max)
+            int newPoints = Math.min(data.getLuckPoints() + 1, maxLuck);
+            data.setLuckPoints(newPoints);
             player.sendMessage(plugin.getMessage("badluck-no-badluck")
                     .replace("{points}", String.valueOf(data.getLuckPoints())));
         }

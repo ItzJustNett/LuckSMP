@@ -37,6 +37,27 @@ public class PlayerData {
         this.luckPoints -= amount;
     }
 
+    /**
+     * Removes books from slots that are no longer available due to reduced luck points.
+     * Returns a list of removed books that should be given back to the player.
+     */
+    public java.util.List<LuckBookType> removeOverflowBooks() {
+        java.util.List<LuckBookType> removed = new java.util.ArrayList<>();
+        int availableSlots = getAvailableSlots();
+
+        // Remove books from slots that are now locked
+        java.util.Iterator<java.util.Map.Entry<Integer, LuckBookType>> iterator = activeBooks.entrySet().iterator();
+        while (iterator.hasNext()) {
+            java.util.Map.Entry<Integer, LuckBookType> entry = iterator.next();
+            if (entry.getKey() >= availableSlots) {
+                removed.add(entry.getValue());
+                iterator.remove();
+            }
+        }
+
+        return removed;
+    }
+
     public int getAvailableSlots() {
         if (luckPoints >= 1) return 3;
         if (luckPoints >= -1) return 2;
